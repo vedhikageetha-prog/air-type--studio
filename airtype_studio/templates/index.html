@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirType Studio — Gesture Keyboard & Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">✳</div><div><b>AirType</b><span>STUDIO</span></div></div>
+    <div class="side-label">WORKSPACE</div>
+    <button class="side-link active" id="newNoteBtn"><span>＋</span> New note</button>
+    <button class="side-link" id="toggleCameraSide"><span>⌁</span> Air keyboard</button>
+    <div class="side-label notes-label">YOUR NOTES <span id="noteCount">0</span></div>
+    <div id="notesList" class="notes-list"><div class="empty-list">Your saved notes will appear here.</div></div>
+    <div class="sidebar-bottom"><div class="avatar">A</div><div><b>Local workspace</b><small>Saved on this device</small></div><span class="secure">●</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">GESTURE-POWERED WRITING</div><h1>Your thoughts, <em>in motion.</em></h1></div>
+      <div class="top-actions"><div class="status-pill"><i></i><span id="systemStatus">Keyboard ready</span></div><button class="icon-btn" id="helpBtn" title="How it works">?</button></div>
+    </header>
+
+    <section class="workspace">
+      <div class="editor-panel panel">
+        <div class="panel-head"><div class="section-title"><span class="purple-dot"></span> NOTE EDITOR</div><div class="save-state" id="saveState">All changes local</div></div>
+        <input id="noteTitle" class="title-input" placeholder="Untitled note" maxlength="100">
+        <div class="format-row"><span>WRITE FREELY</span><div class="format-tools"><button title="Bold" data-wrap="**">B</button><button title="Italic" data-wrap="_"><i>I</i></button><button title="Bullet" id="bulletBtn">☷</button><button title="Insert date" id="dateBtn">◷</button></div></div>
+        <textarea id="noteContent" spellcheck="true" placeholder="Start with a thought…&#10;&#10;Your note is saved locally when you press Save note."></textarea>
+        <div class="editor-footer"><div class="word-count"><b id="wordCount">0</b> words <span>·</span> <b id="charCount">0</b> characters</div><div class="editor-actions"><button class="btn danger-ghost" id="deleteBtn">Delete</button><button class="btn primary" id="saveBtn">Save note <span>↗</span></button></div></div>
+      </div>
+
+      <div class="right-column">
+        <section class="camera-panel panel">
+          <div class="panel-head"><div><div class="section-title"><span class="green-dot"></span> AIR KEYBOARD</div><p class="muted">Type in the air with hand gestures</p></div><span class="live-tag" id="cameraTag">OFFLINE</span></div>
+          <div class="camera-stage" id="cameraStage">
+            <video id="cameraVideo" playsinline muted></video><canvas id="cameraCanvas"></canvas>
+            <div class="camera-placeholder" id="cameraPlaceholder"><div class="camera-icon">⌁</div><b>Bring your hands into focus</b><span>Enable your camera to begin gesture typing.</span><button class="btn primary" id="startCameraBtn">Enable camera</button></div>
+            <div class="camera-hud"><span>● LIVE TRACKING</span><span id="gestureReadout">Waiting for hand</span></div>
+          </div>
+          <div class="gesture-hint"><span class="hint-icon">🤏</span><div><b>Pinch to press</b><small>Move your index finger over a key, then pinch thumb + index to type.</small></div></div>
+          <div class="camera-controls"><button class="btn secondary" id="stopCameraBtn" disabled>Stop camera</button><span>Camera processing runs in your browser.</span></div>
+        </section>
+
+        <section class="keyboard-panel panel">
+          <div class="panel-head"><div><div class="section-title"><span class="green-dot"></span> VIRTUAL KEYS</div><p class="muted">Click or use air gestures</p></div><button class="tiny-link" id="clearBtn">Clear text ↗</button></div>
+          <div id="keyboard" class="keyboard">
+            <div class="key-row"><button data-key="q">Q</button><button data-key="w">W</button><button data-key="e">E</button><button data-key="r">R</button><button data-key="t">T</button><button data-key="y">Y</button><button data-key="u">U</button><button data-key="i">I</button><button data-key="o">O</button><button data-key="p">P</button></div>
+            <div class="key-row"><button data-key="a">A</button><button data-key="s">S</button><button data-key="d">D</button><button data-key="f">F</button><button data-key="g">G</button><button data-key="h">H</button><button data-key="j">J</button><button data-key="k">K</button><button data-key="l">L</button></div>
+            <div class="key-row"><button data-key="⇧" class="special">⇧</button><button data-key="z">Z</button><button data-key="x">X</button><button data-key="c">C</button><button data-key="v">V</button><button data-key="b">B</button><button data-key="n">N</button><button data-key="m">M</button><button data-key="⌫" class="special">⌫</button></div>
+            <div class="key-row"><button data-key="😊" class="special emoji-key">😊</button><button data-key="🌟" class="special emoji-key">🌟</button><button data-key="❤️" class="special emoji-key">❤️</button><button data-key="space" class="space-key">SPACE</button><button data-key="." class="special">.</button><button data-key="enter" class="special enter-key">↵</button></div>
+          </div>
+          <div class="emoji-tray"><span>QUICK EMOJI</span><button data-emoji="😀">😀</button><button data-emoji="😂">😂</button><button data-emoji="😍">😍</button><button data-emoji="🔥">🔥</button><button data-emoji="✨">✨</button><button data-emoji="🎉">🎉</button><button data-emoji="🚀">🚀</button><button data-emoji="👍">👍</button><button data-emoji="💡">💡</button></div>
+        </section>
+      </div>
+    </section>
+    <footer class="footer"><span>✳ AIRTYPE STUDIO</span><span>Private by design · Notes stored on this computer</span><span>v1.0</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="helpModal"><div class="modal"><button class="modal-close" id="closeHelp">×</button><div class="eyebrow">QUICK START</div><h2>Write without touching.</h2><p>Enable the camera, keep one hand visible, and move your index fingertip over the on-screen keys. Pinch your thumb and index finger together to press the highlighted key.</p><ol><li>Allow camera access when your browser asks.</li><li>Keep your hand well-lit and roughly an arm's length away.</li><li>Hover over a key, then pinch to type. Use the on-screen keys anytime.</li><li>Save notes to the local <b>SavedNotes</b> folder. Delete removes the selected saved note.</li></ol><p class="modal-note">Air gestures are experimental and work best in Chromium-based browsers. The camera feed is processed in-browser and is not uploaded by this app.</p><button class="btn primary" id="gotIt">Got it</button></div></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

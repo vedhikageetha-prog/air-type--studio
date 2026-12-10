@@ -1,0 +1,10 @@
+Repository name: AirType-Studio
+
+Short description:
+A webcam-based air-typing keyboard with emoji support and a local-first Python notepad.
+
+Suggested GitHub topics:
+air-typing, hand-gesture, mediapipe, flask, python, virtual-keyboard, notepad, emoji, computer-vision
+
+Suggested visibility: Public for an open-source portfolio project.
+Keep personal notes out of the repository.
